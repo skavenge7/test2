@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JAMB CBT Practice — 2024/2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --jamb-blue: #003d8f;
+  --jamb-green: #006b3d;
+  --jamb-gold: #c8960c;
+  --jamb-red: #c0392b;
+  --bg: #f4f5f7;
+  --white: #ffffff;
+  --border: #dde1e9;
+  --text: #1a1d2e;
+  --text2: #5a5f78;
+  --text3: #9ba3b8;
+  --answered: #1a7a4a;
+  --answered-bg: #e6f4ed;
+  --flagged: #c8960c;
+  --flagged-bg: #fef9ec;
+  --unanswered: #f4f5f7;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Noto Serif', serif;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── LAYOUT ── */
+.exam-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+.exam-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 60px;
+  background: var(--jamb-blue);
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 100;
+}
+.hdr-left { display: flex; align-items: center; gap: 14px; }
+.hdr-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+  border-right: 1px solid rgba(255,255,255,0.2);
+}
+.hdr-logo-icon {
+  width: 36px; height: 36px;
+  background: var(--jamb-gold);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #1a1200;
+  font-family: var(--serif);
+}
+.hdr-logo-text { font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1.3; }
+.hdr-logo-sub  { font-size: 10px; opacity: .7; font-family: var(--mono); letter-spacing: .1em; }
+
+.hdr-regnum { display: flex; flex-direction: column; }
+.hdr-regnum-label { font-size: 9px; opacity: .6; font-family: var(--mono); letter-spacing: .12em; }
+.hdr-regnum-value { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .08em; }
+
+.hdr-subject-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.hdr-center { position: absolute; left: 50%; transform: translateX(-50%); }
+
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.timer-label { font-size: 9px; opacity: .6; font-family: var(--mono); letter-spacing: .14em; margin-bottom: 1px; }
+.timer-value {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  line-height: 1;
+}
+.timer-value.warning { color: var(--jamb-gold); animation: timerPulse 1s ease infinite; }
+.timer-value.danger  { color: #ff6b6b; animation: timerPulse .5s ease infinite; }
+@keyframes timerPulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+
+.hdr-right { display: flex; align-items: center; gap: 12px; }
+.hdr-photo {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: linear-gradient(135deg, #c8960c, #e8b020);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1a1200;
+  font-family: var(--serif);
+}
+.hdr-student { display: flex; flex-direction: column; text-align: right; }
+.hdr-student-name { font-size: 12px; font-weight: 700; }
+.hdr-student-sub  { font-size: 10px; opacity: .6; font-family: var(--mono); letter-spacing: .06em; }
+
+/* ── BODY ── */
+.exam-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Subject Tabs */
+.subject-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.subject-tabs::-webkit-scrollbar { height: 0; }
+.subject-tab {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all .15s;
+  color: var(--text2);
+}
+.subject-tab:hover { color: var(--text); background: rgba(0,0,0,0.02); }
+.subject-tab.active { border-bottom-color: var(--jamb-blue); color: var(--jamb-blue); }
+
+/* Question Grid Map */
+.q-map-header {
+  padding: 10px 14px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.q-map-title { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: .1em; }
+.q-map-legend {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--text3); }
+.legend-dot  { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+.q-grid-scroll { flex: 1; overflow-y: auto; padding: 10px 14px 14px; }
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.q-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: var(--mono);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .1s;
+  border: 1px solid transparent;
+}
+.q-cell:hover { transform: scale(1.1); }
+.q-cell.unanswered { background: var(--unanswered); border-color: var(--border); color: var(--text3); }
+.q-cell.answered   { background: var(--answered-bg); border-color: var(--answered); color: var(--answered); }
+.q-cell.flagged    { background: var(--flagged-bg); border-color: var(--flagged); color: var(--flagged); }
+.q-cell.current    { box-shadow: 0 0 0 2px var(--jamb-blue); }
+
+.sidebar-stats {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: #f8f9fb;
+  flex-shrink: 0;
+}
+.stats-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.stat-chip  {
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-family: var(--mono);
+}
+.stat-chip.answered { background: var(--answered-bg); color: var(--answered); }
+.stat-chip.flagged  { background: var(--flagged-bg); color: var(--flagged); }
+.stat-chip.unanswered{background: #e8eaef; color: var(--text2); }
+.stat-chip .stat-num{ font-size: 16px; font-weight: 700; display: block; }
+.flag-btn {
+  width: 100%;
+  padding: 8px;
+  border-radius: 7px;
+  border: 1px solid var(--flagged);
+  background: var(--flagged-bg);
+  color: var(--flagged);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all .15s;
+}
+.flag-btn:hover { background: var(--flagged); color: white; }
+.flag-btn.flagged { background: var(--flagged); color: white; }
+
+/* ── MAIN QUESTION AREA ── */
+.question-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.q-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.q-progress-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.q-num-badge {
+  background: var(--jamb-blue);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.q-progress-bar {
+  width: 120px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.q-progress-fill {
+  height: 100%;
+  background: var(--jamb-blue);
+  border-radius: 2px;
+  transition: width .3s ease;
+}
+.q-progress-text { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+.keyboard-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.key-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #e8eaef;
+  border: 1px solid #c8ccd8;
+  border-bottom-width: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.key-label { font-size: 10px; color: var(--text3); }
+
+.q-scroll-area { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+.question-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 760px;
+  box-shadow: var(--shadow);
+}
+.q-subject-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  margin-bottom: 14px;
+}
+.q-text {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+.q-text u { text-decoration-color: var(--jamb-blue); text-decoration-thickness: 2px; }
+
+/* OPTIONS */
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all .15s;
+  background: white;
+}
+.option-item:hover { border-color: var(--jamb-blue); background: #f0f4ff; }
+.option-item.selected {
+  border-color: var(--jamb-blue);
+  background: #e8f0fe;
+}
+.option-item.correct { border-color: var(--jamb-green); background: var(--answered-bg); }
+.option-item.wrong   { border-color: var(--jamb-red); background: #fdecea; }
+.option-item.reveal-correct { border-color: var(--jamb-green); background: var(--answered-bg); }
+
+.option-key {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: #e8eaef;
+  color: var(--text2);
+  transition: all .15s;
+}
+.option-item.selected .option-key { background: var(--jamb-blue); color: white; }
+.option-item.correct  .option-key, .option-item.reveal-correct .option-key
+  { background: var(--jamb-green); color: white; }
+.option-item.wrong    .option-key { background: var(--jamb-red); color: white; }
+
+.option-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  flex: 1;
+}
+
+/* Explanation box (shown after exam) */
+.explanation-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #fffbf0;
+  border: 1px solid #f0d060;
+  font-size: 13px;
+  color: #5a4800;
+  line-height: 1.6;
+}
+.explanation-box strong { display: block; margin-bottom: 3px; font-size: 11px; letter-spacing: .1em; color: #b88a00; font-family: var(--mono); }
+
+/* ── NAV BAR ── */
+.q-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: white;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: white;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.nav-btn:hover { border-color: var(--jamb-blue); color: var(--jamb-blue); }
+.nav-btn:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
+.nav-btn.primary { background: var(--jamb-blue); border-color: var(--jamb-blue); color: white; }
+.nav-btn.primary:hover { background: #002d6e; }
+.nav-btn.danger { background: var(--jamb-red); border-color: var(--jamb-red); color: white; }
+.nav-btn.danger:hover { background: #a93226; }
+
+.key-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.2);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+.nav-btn.primary .key-chip, .nav-btn.danger .key-chip { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); }
+.nav-btn:not(.primary):not(.danger) .key-chip { background: #e8eaef; color: var(--text2); border-color: #c8ccd8; }
+
+/* ── MODALS ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: white;
+  border-radius: 14px;
+  padding: 28px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from{opacity:0;transform:scale(.95)translateY(8px);} to{opacity:1;transform:none;} }
+.modal-icon { font-size: 40px; margin-bottom: 14px; text-align: center; }
+.modal-title { font-size: 18px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--text2); text-align: center; margin-bottom: 20px; line-height: 1.5; }
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.modal-stat {
+  text-align: center;
+  padding: 12px 8px;
+  border-radius: 8px;
+  font-family: var(--mono);
+}
+.modal-stat .n { font-size: 22px; font-weight: 700; display: block; }
+.modal-stat .l { font-size: 9px; margin-top: 2px; letter-spacing: .1em; }
+.modal-stat.answered  { background: var(--answered-bg); color: var(--answered); }
+.modal-stat.unanswered{ background: #e8eaef; color: var(--text2); }
+.modal-stat.flagged   { background: var(--flagged-bg); color: var(--flagged); }
+.modal-actions { display: flex; gap: 8px; }
+.modal-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all .15s;
+}
+.modal-btn.confirm { background: var(--jamb-red); border-color: var(--jamb-red); color: white; }
+.modal-btn.confirm:hover { background: #a93226; }
+.modal-btn.cancel  { background: white; color: var(--text); }
+.modal-btn.cancel:hover { border-color: var(--jamb-blue); color: var(--jamb-blue); }
+.modal-hint { text-align: center; margin-top: 12px; font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+/* ── RESULTS PAGE ── */
+.results-page {
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.results-hero {
+  background: var(--jamb-blue);
+  padding: 40px 20px;
+  text-align: center;
+  color: white;
+}
+.results-score-ring {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.1);
+  border: 4px solid rgba(255,255,255,0.3);
+  position: relative;
+}
+.results-score-val { font-family: var(--serif); font-size: 48px; font-weight: 700; line-height: 1; }
+.results-score-denom { font-size: 14px; opacity: .7; font-family: var(--mono); }
+.results-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; font-family: var(--serif); }
+.results-regnum { font-family: var(--mono); font-size: 12px; opacity: .7; }
+
+.results-body { max-width: 700px; margin: 0 auto; padding: 28px 20px; }
+
+.results-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--text3);
+  margin-bottom: 14px;
+  font-family: var(--mono);
+}
+
+.subject-result-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.src-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.src-name { font-size: 14px; font-weight: 800; }
+.src-score { font-family: var(--mono); font-size: 16px; font-weight: 700; }
+.src-progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+.src-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.src-stats { display: flex; gap: 16px; }
+.src-stat { font-size: 11px; font-family: var(--mono); }
+.src-stat .val { font-weight: 700; font-size: 14px; display: block; }
+.src-stat.correct .val { color: var(--jamb-green); }
+.src-stat.wrong   .val { color: var(--jamb-red); }
+.src-stat.skip    .val { color: var(--text3); }
+
+.grade-badge {
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--mono);
+  letter-spacing: .06em;
+}
+.grade-A { background: #e6f4ed; color: var(--jamb-green); border: 1px solid #a8d5bc; }
+.grade-B { background: #e8f0fe; color: #1a5276; border: 1px solid #a8c4ee; }
+.grade-C { background: #fef9ec; color: var(--flagged); border: 1px solid #f0d590; }
+.grade-D { background: #fde8e8; color: var(--jamb-red); border: 1px solid #e8a8a8; }
+.grade-F { background: #ffe8e8; color: #7b0000; border: 1px solid #e88888; }
+
+/* ── LOGIN PAGE ── */
+.login-page {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #001f5a 0%, #003d8f 60%, #004f20 100%);
+  padding: 20px;
+}
+.login-card {
+  background: white;
+  border-radius: 16px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+}
+.login-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; }
+.login-logo-icon {
+  width: 64px; height: 64px;
+  background: var(--jamb-gold);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 900;
+  font-family: var(--serif);
+  color: #1a1200;
+  margin-bottom: 10px;
+  box-shadow: 0 8px 24px rgba(200,150,12,0.3);
+}
+.login-title { font-family: var(--serif); font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 2px; }
+.login-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); letter-spacing: .1em; text-align: center; }
+
+.login-field { margin-bottom: 14px; }
+.login-label { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: .12em; font-family: var(--mono); display: block; margin-bottom: 5px; }
+.login-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+  background: #f8f9fb;
+}
+.login-input:focus { border-color: var(--jamb-blue); background: white; }
+.login-select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  background: #f8f9fb;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.login-select:focus { border-color: var(--jamb-blue); }
+
+.login-subjects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.subject-toggle {
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: #f8f9fb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+  color: var(--text2);
+}
+.subject-toggle.selected { border-color: var(--jamb-blue); background: #e8f0fe; color: var(--jamb-blue); }
+.subject-toggle:disabled { opacity: .5; cursor: not-allowed; }
+
+.login-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: none;
+  background: var(--jamb-blue);
+  color: white;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all .15s;
+  box-shadow: 0 4px 12px rgba(0,61,143,0.3);
+}
+.login-btn:hover { background: #002d6e; box-shadow: 0 6px 20px rgba(0,61,143,0.4); }
+.login-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.login-disclaimer {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: #fffbf0;
+  border: 1px solid #f0d060;
+  border-radius: 7px;
+  font-size: 10px;
+  color: #7a5800;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ── INSTRUCTIONS PAGE ── */
+.instructions-page {
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.instructions-card {
+  background: white;
+  border-radius: 14px;
+  padding: 32px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+.inst-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.inst-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--jamb-blue); display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
+.inst-title { font-family: var(--serif); font-size: 18px; font-weight: 700; }
+.inst-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+.inst-section { margin-bottom: 18px; }
+.inst-section-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text3); font-family: var(--mono); margin-bottom: 8px; }
+.inst-table { width: 100%; border-collapse: collapse; }
+.inst-table td { padding: 7px 10px; font-size: 12px; border-bottom: 1px solid var(--border); }
+.inst-table td:first-child { width: 50px; }
+.inst-table tr:last-child td { border-bottom: none; }
+.key-display { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 5px; background: #e8eaef; border: 1px solid #c8ccd8; border-bottom: 2px solid #c8ccd8; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+.subject-summary { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+.ss-item { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); }
+.ss-subject { font-size: 12px; font-weight: 700; }
+.ss-detail { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+.begin-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--jamb-green);
+  border: none;
+  color: white;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 20px;
+  box-shadow: 0 4px 12px rgba(0,107,61,0.3);
+  transition: all .15s;
+}
+.begin-btn:hover { background: #005530; }
+
+/* Notification toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #1a1d2e;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  animation: toastIn .25s ease;
+  white-space: nowrap;
+}
+.toast.key-hint { background: var(--jamb-blue); }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%)translateY(-10px);} to{opacity:1;transform:translateX(-50%)translateY(0);} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+'use strict';
+const { useState, useEffect, useCallback, useRef, useMemo } = React;
+
+// ══════════════════════════════════════════════════════
+//  QUESTIONS DATABASE (embedded)
+// ══════════════════════════════════════════════════════
+const QUESTION_DB = {
+  english:{name:"Use of English",code:"ENG",color:"#003d8f",questions:[
+    {id:"e01",text:"Choose the word nearest in meaning to the underlined word: The senator made an <u>ambiguous</u> statement.",options:{A:"Clear",B:"Vague",C:"Strong",D:"Brief"},answer:"B"},
+    {id:"e02",text:"From the options, choose the word that correctly fills the gap: The students were asked to _____ their essays before submission.",options:{A:"proof-read",B:"proof-write",C:"proof-speak",D:"proof-listen"},answer:"A"},
+    {id:"e03",text:"Which has the same vowel sound as 'beat'?",options:{A:"bait",B:"bit",C:"feet",D:"bat"},answer:"C"},
+    {id:"e04",text:"Identify the figure of speech: 'The wind whispered through the trees'.",options:{A:"Simile",B:"Metaphor",C:"Personification",D:"Hyperbole"},answer:"C"},
+    {id:"e05",text:"Choose the best option to fill the gap: Neither the teacher nor the students _____ present.",options:{A:"was",B:"were",C:"is",D:"are"},answer:"B"},
+    {id:"e06",text:"Choose the word opposite in meaning to 'Loquacious'.",options:{A:"Talkative",B:"Garrulous",C:"Taciturn",D:"Verbose"},answer:"C"},
+    {id:"e07",text:"Identify the correctly punctuated sentence.",options:{A:"Its a lovely day, isn't it.",B:"It's a lovely day, isn't it?",C:"Its a lovely day isn't it?",D:"It's a lovely day isn't it."},answer:"B"},
+    {id:"e08",text:"In which sentence is the gerund used correctly?",options:{A:"Swimming is good exercise.",B:"To swim is good exercise.",C:"He swam yesterday.",D:"They will swim later."},answer:"A"},
+    {id:"e09",text:"Choose the option that correctly rewrites: 'Open the door', said the teacher.",options:{A:"The teacher told to open the door.",B:"The teacher said to open the door.",C:"The teacher ordered that the door should be opened.",D:"The teacher said open the door."},answer:"C"},
+    {id:"e10",text:"Select the option with correct stress pattern for 'photograph':",options:{A:"pho-TO-graph",B:"PHO-to-graph",C:"pho-to-GRAPH",D:"PHO-TO-graph"},answer:"B"},
+    {id:"e11",text:"The word that best completes: 'The medicine had an _____ effect on the patient'.",options:{A:"adverse",B:"averse",C:"adverts",D:"diverse"},answer:"A"},
+    {id:"e12",text:"The underlined word functions as: 'The <u>running</u> water is clean'.",options:{A:"Gerund",B:"Verb",C:"Participle",D:"Infinitive"},answer:"C"},
+    {id:"e13",text:"Choose the sentence that contains a dangling modifier.",options:{A:"Walking home, he saw a dog.",B:"Walking home, a dog was seen.",C:"He saw a dog while walking home.",D:"A dog was seen by him."},answer:"B"},
+    {id:"e14",text:"Identify the type of clause: 'He left <u>because he was tired</u>'.",options:{A:"Noun clause",B:"Relative clause",C:"Adverbial clause",D:"Adjectival clause"},answer:"C"},
+    {id:"e15",text:"Choose the grammatically correct option.",options:{A:"Each of the boys have done their work.",B:"Each of the boys has done his work.",C:"Each of the boys have done his work.",D:"Each of the boys has done their work."},answer:"B"},
+    {id:"e16",text:"What is the plural of 'criterion'?",options:{A:"Criterions",B:"Criterias",C:"Criteria",D:"Criterion"},answer:"C"},
+    {id:"e17",text:"Choose the option that best explains the idiom: 'to bite the bullet'",options:{A:"To act aggressively",B:"To endure a painful situation stoically",C:"To eat very fast",D:"To avoid a problem"},answer:"B"},
+    {id:"e18",text:"Select the word with the correct spelling.",options:{A:"Accomodation",B:"Accommodation",C:"Acommodation",D:"Acomodation"},answer:"B"},
+    {id:"e19",text:"Choose the option nearest in meaning to 'Ephemeral'.",options:{A:"Permanent",B:"Spiritual",C:"Short-lived",D:"Ancient"},answer:"C"},
+    {id:"e20",text:"Identify the sentence that uses the subjunctive mood correctly.",options:{A:"If I was you, I would leave.",B:"If I were you, I would leave.",C:"If I am you, I would leave.",D:"If I be you, I would leave."},answer:"B"},
+    {id:"e21",text:"In: 'He is <u>too weak to lift</u> the box', the underlined is a:",options:{A:"Noun phrase",B:"Infinitive phrase",C:"Gerund phrase",D:"Prepositional phrase"},answer:"B"},
+    {id:"e22",text:"Choose the appropriate preposition: The professor is an authority _____ African literature.",options:{A:"of",B:"in",C:"on",D:"about"},answer:"C"},
+    {id:"e23",text:"Which sentence uses the passive voice correctly?",options:{A:"The cat chased the mouse.",B:"The mouse was chased by the cat.",C:"The mouse chased the cat.",D:"The cat is chasing."},answer:"B"},
+    {id:"e24",text:"Choose the option that has a silent letter:",options:{A:"Bright",B:"Mango",C:"Table",D:"Green"},answer:"A"},
+    {id:"e25",text:"Select the antonym of 'Benevolent'.",options:{A:"Kind",B:"Charitable",C:"Malevolent",D:"Generous"},answer:"C"},
+    {id:"e26",text:"Choose the correct sentence.",options:{A:"The committee have submitted their report.",B:"The committee has submitted its report.",C:"The committee has submitted their report.",D:"The committee have submitted its report."},answer:"B"},
+    {id:"e27",text:"Identify the type of sentence: 'Although he studied hard, he failed'.",options:{A:"Simple",B:"Compound",C:"Complex",D:"Compound-Complex"},answer:"C"},
+    {id:"e28",text:"Choose the correct word: The teacher asked students to sit _____.",options:{A:"quiet",B:"quietly",C:"quieter",D:"quietness"},answer:"B"},
+    {id:"e29",text:"What device is used in: 'She sells seashells by the seashore'?",options:{A:"Assonance",B:"Alliteration",C:"Onomatopoeia",D:"Rhyme"},answer:"B"},
+    {id:"e30",text:"Choose the option with correct use of apostrophe.",options:{A:"The dog's bone is missing.",B:"The dogs bone is missing.",C:"The dog's' bone is missing.",D:"The dogs' bone is missing."},answer:"A"},
+    {id:"e31",text:"Which of the following is an example of a metaphor?",options:{A:"Life is like a journey.",B:"Life is a journey.",C:"Life is as beautiful as a flower.",D:"Life seemed like a river."},answer:"B"},
+    {id:"e32",text:"Choose the correct meaning of 'to throw cold water on':",options:{A:"To encourage enthusiastically",B:"To discourage or dampen enthusiasm",C:"To create a problem",D:"To solve an issue"},answer:"B"},
+    {id:"e33",text:"Choose the option nearest in meaning to 'Magnanimous'.",options:{A:"Generous in forgiving",B:"Extremely large",C:"Very powerful",D:"Highly intelligent"},answer:"A"},
+    {id:"e34",text:"Select the sentence that is grammatically correct.",options:{A:"He don't know the answer.",B:"He doesn't knows the answer.",C:"He doesn't know the answer.",D:"He do not knows the answer."},answer:"C"},
+    {id:"e35",text:"The word 'unprecedented' means:",options:{A:"Never done before",B:"Widely known",C:"Easily forgotten",D:"Frequently repeated"},answer:"A"},
+    {id:"e36",text:"Choose the correct form: One of the students _____ absent today.",options:{A:"are",B:"were",C:"is",D:"have been"},answer:"C"},
+    {id:"e37",text:"Identify the rhetorical device: 'Can the leopard change its spots?'",options:{A:"Irony",B:"Rhetorical question",C:"Understatement",D:"Paradox"},answer:"B"},
+    {id:"e38",text:"Which sentence contains a misplaced modifier?",options:{A:"She nearly drove her children to school every day.",B:"She drove her children nearly to school every day.",C:"Nearly every day she drove her children to school.",D:"She drove her children to school nearly every day."},answer:"A"},
+    {id:"e39",text:"Choose the option that correctly uses the word 'effect'.",options:{A:"The drug will effect a cure.",B:"The drug will affect a cure.",C:"How does the medicine effect you?",D:"The medicine will effect badly."},answer:"A"},
+    {id:"e40",text:"Identify the part of speech of: 'The <u>very</u> idea is absurd'.",options:{A:"Adjective",B:"Noun",C:"Adverb",D:"Conjunction"},answer:"C"},
+    {id:"e41",text:"Words that sound alike but have different meanings are called:",options:{A:"Homophones",B:"Homonyms",C:"Synonyms",D:"Antonyms"},answer:"A"},
+    {id:"e42",text:"The correct verb form: The news _____ shocking.",options:{A:"were",B:"are",C:"was",D:"have been"},answer:"C"},
+    {id:"e43",text:"Choose the sentence with the correct use of a semicolon.",options:{A:"I love football; and basketball.",B:"He studied hard; however, he still failed.",C:"She ran quickly; to catch the bus.",D:"They arrived; early in the morning."},answer:"B"},
+    {id:"e44",text:"A narrative where characters represent abstract ideas is:",options:{A:"Allegory",B:"Parody",C:"Satire",D:"Elegy"},answer:"A"},
+    {id:"e45",text:"Choose the option with correct subject-verb agreement:",options:{A:"Mathematics are my favourite subject.",B:"Mathematics is my favourite subject.",C:"Mathematics were my favourite subject.",D:"Mathematics have been my favourite."},answer:"B"},
+    {id:"e46",text:"Select the word with primary stress on the second syllable:",options:{A:"'Table",B:"e'lectric",C:"'Window",D:"'Country"},answer:"B"},
+    {id:"e47",text:"Choose the sentence that uses 'lie' and 'lay' correctly.",options:{A:"I lay down yesterday to rest.",B:"I lie down yesterday to rest.",C:"He lied the book on the table.",D:"He laid down for hours."},answer:"A"},
+    {id:"e48",text:"Identify the mood: 'If she were here, everything would be fine'.",options:{A:"Indicative",B:"Imperative",C:"Subjunctive",D:"Interrogative"},answer:"C"},
+    {id:"e49",text:"Choose the option nearest in meaning to 'Verbose'.",options:{A:"Concise",B:"Using too many words",C:"Aggressive in speech",D:"Quietly spoken"},answer:"B"},
+    {id:"e50",text:"Which of the following is NOT a conjunction?",options:{A:"Although",B:"However",C:"Because",D:"While"},answer:"B"},
+    {id:"e51",text:"Choose the sentence that contains a split infinitive.",options:{A:"He decided to leave early.",B:"He decided to quickly leave.",C:"He quickly decided to leave.",D:"He decided to leave very early."},answer:"B"},
+    {id:"e52",text:"The word 'gregarious' means:",options:{A:"Fond of company; sociable",B:"Extremely aggressive",C:"Easily frightened",D:"Deeply religious"},answer:"A"},
+    {id:"e53",text:"Choose the option that correctly rewrites: 'He is too young to vote'.",options:{A:"He is so young that he cannot vote.",B:"He is so young that he can vote.",C:"He is too young that he can't vote.",D:"He is young enough to vote."},answer:"A"},
+    {id:"e54",text:"Identify the type of noun in: 'The <u>committee</u> reached a decision'.",options:{A:"Proper noun",B:"Abstract noun",C:"Collective noun",D:"Countable noun"},answer:"C"},
+    {id:"e55",text:"Choose the correctly hyphenated word.",options:{A:"Well known scientist",B:"Well-known scientist",C:"Wellknown scientist",D:"Well known-scientist"},answer:"B"},
+    {id:"e56",text:"Select the option nearest in meaning to 'Inimical'.",options:{A:"Friendly",B:"Harmful",C:"Neutral",D:"Curious"},answer:"B"},
+    {id:"e57",text:"What punctuation is used in: 'The following items are needed: pencils, rulers, and erasers'?",options:{A:"Colon",B:"Semicolon",C:"Comma",D:"Hyphen"},answer:"A"},
+    {id:"e58",text:"Choose the correctly spelled word.",options:{A:"Recieve",B:"Believe",C:"Acheive",D:"Decieve"},answer:"B"},
+    {id:"e59",text:"Identify the tense in: 'By next year, I will have completed my degree'.",options:{A:"Simple future",B:"Future perfect",C:"Future continuous",D:"Present perfect"},answer:"B"},
+    {id:"e60",text:"Choose the option that best completes: 'He talked _____ a great deal about the incident'.",options:{A:"of",B:"to",C:"about",D:"on"},answer:"C"},
+  ]},
+  mathematics:{name:"Mathematics",code:"MTH",color:"#1e8449",questions:[
+    {id:"m01",text:"Evaluate: 3² + 4² − 2(3)(4)cos60°",options:{A:"5",B:"13",C:"25",D:"7"},answer:"B"},
+    {id:"m02",text:"Simplify: (2x³y²)³ ÷ (4x²y)",options:{A:"2x⁷y⁵",B:"2x⁵y⁵",C:"4x⁷y⁵",D:"2x⁷y⁶"},answer:"A"},
+    {id:"m03",text:"If log₂8 = x, find x.",options:{A:"2",B:"3",C:"4",D:"1"},answer:"B"},
+    {id:"m04",text:"Find the sum of the first 10 terms of the AP: 2, 5, 8, ...",options:{A:"145",B:"155",C:"120",D:"200"},answer:"B"},
+    {id:"m05",text:"Solve for x: 2^(x+1) = 32",options:{A:"3",B:"4",C:"5",D:"2"},answer:"B"},
+    {id:"m06",text:"A bag has 5 red and 3 blue balls. Two drawn without replacement. P(both red)?",options:{A:"5/14",B:"25/64",C:"10/56",D:"5/28"},answer:"A"},
+    {id:"m07",text:"Find the gradient of the line joining (2,3) and (5,9).",options:{A:"1",B:"3",C:"2",D:"4"},answer:"C"},
+    {id:"m08",text:"Factorize: 6x² + x − 12",options:{A:"(2x+3)(3x-4)",B:"(3x-4)(2x+3)",C:"(6x-3)(x+4)",D:"(3x+4)(2x-3)"},answer:"B"},
+    {id:"m09",text:"Differentiate y = 3x⁴ − 2x² + 5 with respect to x.",options:{A:"12x³−4x",B:"12x³+4x",C:"3x³−2x",D:"12x⁴−4x"},answer:"A"},
+    {id:"m10",text:"The quadratic equation with roots 3 and −5 is:",options:{A:"x²+2x−15=0",B:"x²−2x−15=0",C:"x²+2x+15=0",D:"x²−2x+15=0"},answer:"A"},
+    {id:"m11",text:"Area of a triangle with sides 5cm, 6cm and included angle 30°.",options:{A:"7.5 cm²",B:"15 cm²",C:"30 cm²",D:"12 cm²"},answer:"A"},
+    {id:"m12",text:"P(A)=0.4, P(B)=0.6, mutually exclusive. Find P(A∪B).",options:{A:"0.24",B:"0.1",C:"1.0",D:"0.76"},answer:"C"},
+    {id:"m13",text:"Solve: |2x − 3| = 7",options:{A:"x=5 or x=−2",B:"x=5 or x=2",C:"x=−5 or x=2",D:"x=4 or x=−2"},answer:"A"},
+    {id:"m14",text:"Find the value of sin75°.",options:{A:"(√6+√2)/4",B:"(√6−√2)/4",C:"(√3+1)/2",D:"(√3−1)/2"},answer:"A"},
+    {id:"m15",text:"Mean of 8 numbers is 5. One is removed; new mean is 4.5. What was removed?",options:{A:"8.5",B:"9",C:"7",D:"8"},answer:"A"},
+    {id:"m16",text:"Express 0.000325 in standard form.",options:{A:"3.25 × 10⁻⁴",B:"3.25 × 10⁻³",C:"32.5 × 10⁻⁵",D:"0.325 × 10⁻³"},answer:"A"},
+    {id:"m17",text:"Equation of circle with centre (2,−1) and radius 3:",options:{A:"(x−2)²+(y+1)²=9",B:"(x+2)²+(y−1)²=9",C:"(x−2)²+(y−1)²=3",D:"(x−2)²+(y+1)²=3"},answer:"A"},
+    {id:"m18",text:"Evaluate ∫(2x+3)dx from 0 to 2.",options:{A:"10",B:"8",C:"12",D:"6"},answer:"A"},
+    {id:"m19",text:"For matrix A = [[2,1],[3,4]], find det(A).",options:{A:"5",B:"8",C:"11",D:"14"},answer:"A"},
+    {id:"m20",text:"Convert 110101₂ to base 10.",options:{A:"53",B:"51",C:"55",D:"49"},answer:"A"},
+    {id:"m21",text:"Find the nth term of: 3, 7, 11, 15,...",options:{A:"4n−1",B:"4n+1",C:"3n+1",D:"2n+1"},answer:"A"},
+    {id:"m22",text:"Simplify: (x²−y²)/(x−y)",options:{A:"x−y",B:"x+y",C:"x²+y²",D:"xy"},answer:"B"},
+    {id:"m23",text:"A car travels 120km in 2 hours. Speed in m/s?",options:{A:"16.67 m/s",B:"60 m/s",C:"33.3 m/s",D:"20 m/s"},answer:"A"},
+    {id:"m24",text:"Find the range of: 3,7,2,9,4,6,8,1,5",options:{A:"7",B:"8",C:"9",D:"6"},answer:"B"},
+    {id:"m25",text:"Solve: 3x + 2y = 12 and x − y = 1",options:{A:"x=2, y=1",B:"x=3, y=2",C:"x=14/5, y=9/5",D:"x=2, y=3"},answer:"C"},
+    {id:"m26",text:"A chord subtends 80° at centre. Angle at circumference?",options:{A:"40°",B:"80°",C:"160°",D:"20°"},answer:"A"},
+    {id:"m27",text:"If f(x) = x² − 3x + 2, find f(4).",options:{A:"6",B:"8",C:"10",D:"4"},answer:"A"},
+    {id:"m28",text:"Find the geometric mean of 4 and 16.",options:{A:"8",B:"10",C:"6",D:"12"},answer:"A"},
+    {id:"m29",text:"Simple interest on ₦5000 at 8% p.a. for 3 years:",options:{A:"₦1200",B:"₦1500",C:"₦900",D:"₦2000"},answer:"A"},
+    {id:"m30",text:"If tanθ = 3/4, find sinθ.",options:{A:"3/5",B:"4/5",C:"3/4",D:"4/3"},answer:"A"},
+    {id:"m31",text:"Evaluate ⁸C₃.",options:{A:"56",B:"48",C:"28",D:"70"},answer:"A"},
+    {id:"m32",text:"Midpoint of line joining (1,4) and (5,8).",options:{A:"(3,6)",B:"(4,6)",C:"(3,5)",D:"(2,6)"},answer:"A"},
+    {id:"m33",text:"Rectangle perimeter 36cm, length 10cm. Find area.",options:{A:"80 cm²",B:"70 cm²",C:"60 cm²",D:"90 cm²"},answer:"A"},
+    {id:"m34",text:"Solve: x² − 5x + 6 = 0",options:{A:"x=2 or x=3",B:"x=−2 or x=−3",C:"x=1 or x=6",D:"x=2 or x=−3"},answer:"A"},
+    {id:"m35",text:"Variance of: 2,4,4,4,5,5,7,9",options:{A:"4",B:"2",C:"5",D:"3"},answer:"A"},
+    {id:"m36",text:"Find inverse of f(x) = 2x + 3.",options:{A:"(x−3)/2",B:"(x+3)/2",C:"2x−3",D:"(3−x)/2"},answer:"A"},
+    {id:"m37",text:"If 2ˣ × 8 = 64, find x.",options:{A:"3",B:"2",C:"4",D:"5"},answer:"A"},
+    {id:"m38",text:"Sum to infinity of: 8 + 4 + 2 + 1 + ...",options:{A:"16",B:"12",C:"8",D:"20"},answer:"A"},
+    {id:"m39",text:"A cone has radius 7cm and height 24cm. Find slant height.",options:{A:"25 cm",B:"31 cm",C:"17 cm",D:"20 cm"},answer:"A"},
+    {id:"m40",text:"Cylinder: radius 7cm, height 10cm. Volume? (π = 22/7)",options:{A:"1540 cm³",B:"1440 cm³",C:"1320 cm³",D:"1260 cm³"},answer:"A"},
+  ]},
+  physics:{name:"Physics",code:"PHY",color:"#922b21",questions:[
+    {id:"p01",text:"A body of mass 5kg moves at 4m/s. What is its kinetic energy?",options:{A:"40 J",B:"20 J",C:"80 J",D:"10 J"},answer:"A"},
+    {id:"p02",text:"Which of the following is a vector quantity?",options:{A:"Mass",B:"Temperature",C:"Velocity",D:"Speed"},answer:"C"},
+    {id:"p03",text:"The SI unit of electric charge is:",options:{A:"Ampere",B:"Coulomb",C:"Volt",D:"Ohm"},answer:"B"},
+    {id:"p04",text:"A transformer steps 240V to 12V. Primary has 1000 turns. Secondary turns?",options:{A:"50",B:"100",C:"500",D:"20"},answer:"A"},
+    {id:"p05",text:"Which electromagnetic wave has the shortest wavelength?",options:{A:"Radio waves",B:"Infrared",C:"Gamma rays",D:"X-rays"},answer:"C"},
+    {id:"p06",text:"The principle of conservation of energy states that energy:",options:{A:"Can be created but not destroyed",B:"Can neither be created nor destroyed",C:"Can be destroyed but not created",D:"Is always converted to heat"},answer:"B"},
+    {id:"p07",text:"Stone dropped from 80m. Time to reach ground? (g=10m/s²)",options:{A:"4 s",B:"8 s",C:"2 s",D:"16 s"},answer:"A"},
+    {id:"p08",text:"Critical angle for glass is 42°. What is the refractive index?",options:{A:"1.49",B:"1.33",C:"1.52",D:"2.00"},answer:"A"},
+    {id:"p09",text:"Ohm's Law states that current is:",options:{A:"Directly proportional to resistance",B:"Inversely proportional to voltage",C:"Directly proportional to voltage at constant resistance",D:"Independent of voltage"},answer:"C"},
+    {id:"p10",text:"Which type of mirror is used in car rear-view mirrors?",options:{A:"Concave",B:"Plane",C:"Convex",D:"Parabolic"},answer:"C"},
+    {id:"p11",text:"Frequency of a wave is 50Hz. What is its period?",options:{A:"0.02 s",B:"0.05 s",C:"50 s",D:"0.2 s"},answer:"A"},
+    {id:"p12",text:"Which particle has the smallest mass?",options:{A:"Proton",B:"Neutron",C:"Electron",D:"Alpha particle"},answer:"C"},
+    {id:"p13",text:"Gas occupies 400cm³ at 27°C. Volume at 127°C (constant pressure)?",options:{A:"533 cm³",B:"400 cm³",C:"300 cm³",D:"600 cm³"},answer:"A"},
+    {id:"p14",text:"Work done in moving charge 2C through potential difference 6V:",options:{A:"12 J",B:"3 J",C:"8 J",D:"4 J"},answer:"A"},
+    {id:"p15",text:"Resultant of two perpendicular forces 3N and 4N:",options:{A:"5 N",B:"7 N",C:"1 N",D:"12 N"},answer:"A"},
+    {id:"p16",text:"The phenomenon where light bends around obstacles is called:",options:{A:"Refraction",B:"Reflection",C:"Diffraction",D:"Polarization"},answer:"C"},
+    {id:"p17",text:"6Ω in parallel with 3Ω. Combined resistance?",options:{A:"2 Ω",B:"9 Ω",C:"3 Ω",D:"4.5 Ω"},answer:"A"},
+    {id:"p18",text:"In which medium does sound travel fastest?",options:{A:"Air",B:"Water",C:"Steel",D:"Vacuum"},answer:"C"},
+    {id:"p19",text:"Radioactive decay that emits a helium nucleus is called:",options:{A:"Alpha decay",B:"Beta decay",C:"Gamma decay",D:"Neutron emission"},answer:"A"},
+    {id:"p20",text:"Machine efficiency 80%, VR=5. Find mechanical advantage.",options:{A:"4",B:"5",C:"3",D:"6"},answer:"A"},
+    {id:"p21",text:"The SI unit of power is:",options:{A:"Joule",B:"Newton",C:"Watt",D:"Pascal"},answer:"C"},
+    {id:"p22",text:"Body weighs 100N on Earth. Weight on Moon? (g_Moon=1.6, g_Earth=10)",options:{A:"16 N",B:"10 N",C:"60 N",D:"8 N"},answer:"A"},
+    {id:"p23",text:"Which law relates pressure and volume at constant temperature?",options:{A:"Charles' Law",B:"Boyle's Law",C:"Avogadro's Law",D:"Gay-Lussac's Law"},answer:"B"},
+    {id:"p24",text:"The image formed by a plane mirror is:",options:{A:"Real, inverted",B:"Virtual, erect, same size",C:"Real, erect, magnified",D:"Virtual, inverted"},answer:"B"},
+    {id:"p25",text:"Power dissipated by 10Ω resistor carrying 2A:",options:{A:"40 W",B:"20 W",C:"5 W",D:"100 W"},answer:"A"},
+    {id:"p26",text:"Splitting of white light into colours is called:",options:{A:"Diffraction",B:"Dispersion",C:"Polarization",D:"Interference"},answer:"B"},
+    {id:"p27",text:"Momentum of a 2kg ball moving at 5m/s?",options:{A:"10 kg·m/s",B:"2.5 kg·m/s",C:"7 kg·m/s",D:"3 kg·m/s"},answer:"A"},
+    {id:"p28",text:"In nuclear fission, a heavy nucleus splits into:",options:{A:"Two lighter nuclei",B:"One heavier nucleus",C:"Alpha and beta particles",D:"Protons only"},answer:"A"},
+    {id:"p29",text:"Specific heat capacity is heat required to:",options:{A:"Melt 1kg of substance",B:"Raise temperature of 1kg by 1K",C:"Vaporize 1kg",D:"Change state of 1g"},answer:"B"},
+    {id:"p30",text:"Which is NOT a renewable energy source?",options:{A:"Solar",B:"Wind",C:"Coal",D:"Hydroelectric"},answer:"C"},
+    {id:"p31",text:"60W bulb for 10 hours. Energy in kWh?",options:{A:"0.6 kWh",B:"6 kWh",C:"600 kWh",D:"60 kWh"},answer:"A"},
+    {id:"p32",text:"The photoelectric effect was explained by:",options:{A:"Newton",B:"Maxwell",C:"Einstein",D:"Bohr"},answer:"C"},
+    {id:"p33",text:"When a magnet is broken in half, each half:",options:{A:"Becomes a monopole",B:"Becomes a complete magnet with two poles",C:"Loses its magnetism",D:"Becomes only a north pole"},answer:"B"},
+    {id:"p34",text:"Speed of sound in air at 0°C (approximately)?",options:{A:"330 m/s",B:"300 m/s",C:"3×10⁸ m/s",D:"150 m/s"},answer:"A"},
+    {id:"p35",text:"A concave lens always forms an image that is:",options:{A:"Virtual, diminished, erect",B:"Real, magnified, inverted",C:"Virtual, magnified, erect",D:"Real, diminished, inverted"},answer:"A"},
+    {id:"p36",text:"Half-life of substance is 20 years. Fraction remaining after 60 years?",options:{A:"1/8",B:"1/4",C:"1/6",D:"1/3"},answer:"A"},
+    {id:"p37",text:"Bernoulli's principle: as fluid speed increases, pressure:",options:{A:"Increases",B:"Decreases",C:"Stays same",D:"Fluctuates"},answer:"B"},
+    {id:"p38",text:"GPE of 10kg mass at height 5m (g=10m/s²):",options:{A:"500 J",B:"50 J",C:"250 J",D:"100 J"},answer:"A"},
+    {id:"p39",text:"Which EM wave is used in mobile phone communication?",options:{A:"X-rays",B:"Microwaves",C:"Gamma rays",D:"Ultraviolet"},answer:"B"},
+    {id:"p40",text:"The pitch of a sound depends on its:",options:{A:"Amplitude",B:"Frequency",C:"Wavelength",D:"Speed"},answer:"B"},
+  ]},
+  chemistry:{name:"Chemistry",code:"CHE",color:"#7d3c98",questions:[
+    {id:"c01",text:"Which of the following is an example of a physical change?",options:{A:"Burning wood",B:"Rusting of iron",C:"Melting of ice",D:"Digestion of food"},answer:"C"},
+    {id:"c02",text:"The atomic number of an element represents the number of:",options:{A:"Neutrons",B:"Protons",C:"Electrons and neutrons",D:"Nucleons"},answer:"B"},
+    {id:"c03",text:"What is the IUPAC name for CH₃CH₂OH?",options:{A:"Methanol",B:"Propanol",C:"Ethanol",D:"Butanol"},answer:"C"},
+    {id:"c04",text:"Which gas is produced when dilute HCl reacts with zinc?",options:{A:"Oxygen",B:"Chlorine",C:"Hydrogen",D:"Carbon dioxide"},answer:"C"},
+    {id:"c05",text:"The process of converting sugar to ethanol by yeast is called:",options:{A:"Oxidation",B:"Fermentation",C:"Distillation",D:"Hydrolysis"},answer:"B"},
+    {id:"c06",text:"How many moles in 44g of CO₂? (C=12, O=16)",options:{A:"1 mole",B:"2 moles",C:"0.5 mole",D:"44 moles"},answer:"A"},
+    {id:"c07",text:"Which of the following is the strongest acid?",options:{A:"Ethanoic acid",B:"Hydrochloric acid",C:"Carbonic acid",D:"Citric acid"},answer:"B"},
+    {id:"c08",text:"The reaction between an acid and a base is called:",options:{A:"Oxidation",B:"Decomposition",C:"Neutralization",D:"Displacement"},answer:"C"},
+    {id:"c09",text:"Isotopes of an element have the same number of:",options:{A:"Neutrons",B:"Mass numbers",C:"Protons",D:"Nucleons"},answer:"C"},
+    {id:"c10",text:"Which type of bonding exists in NaCl?",options:{A:"Covalent",B:"Metallic",C:"Ionic",D:"Hydrogen"},answer:"C"},
+    {id:"c11",text:"Oxidation state of sulphur in H₂SO₄?",options:{A:"+4",B:"+6",C:"+2",D:"−2"},answer:"B"},
+    {id:"c12",text:"Allotropy is the existence of an element in:",options:{A:"Different compounds",B:"Different physical forms",C:"Different ionic states",D:"Different solutions"},answer:"B"},
+    {id:"c13",text:"Empirical formula CH₂O, molar mass 180g/mol. Molecular formula?",options:{A:"C₃H₆O₃",B:"C₆H₁₂O₆",C:"C₂H₄O₂",D:"CH₂O"},answer:"B"},
+    {id:"c14",text:"Which noble gas is used in advertising signs?",options:{A:"Argon",B:"Helium",C:"Neon",D:"Krypton"},answer:"C"},
+    {id:"c15",text:"Order of electronegativity highest to lowest:",options:{A:"F > O > N > Cl",B:"O > F > Cl > N",C:"Cl > F > O > N",D:"N > O > F > Cl"},answer:"A"},
+    {id:"c16",text:"A solution with pH = 9 is:",options:{A:"Strongly acidic",B:"Neutral",C:"Weakly alkaline",D:"Strongly alkaline"},answer:"C"},
+    {id:"c17",text:"Which of the following undergoes saponification?",options:{A:"Esters",B:"Alkanes",C:"Alcohols",D:"Carboxylic acids"},answer:"A"},
+    {id:"c18",text:"Homologous series with general formula CₙH₂ₙ₊₂:",options:{A:"Alkenes",B:"Alkynes",C:"Alkanes",D:"Cycloalkanes"},answer:"C"},
+    {id:"c19",text:"What happens to reaction rate when temperature increases?",options:{A:"Decreases",B:"Remains the same",C:"Increases",D:"Becomes zero"},answer:"C"},
+    {id:"c20",text:"Which of the following is a primary alcohol?",options:{A:"(CH₃)₂CHOH",B:"CH₃CH₂OH",C:"(CH₃)₃COH",D:"(CH₃)₂C(OH)CH₃"},answer:"B"},
+    {id:"c21",text:"The process by which crude oil is separated into fractions is:",options:{A:"Crystallization",B:"Fractional distillation",C:"Chromatography",D:"Filtration"},answer:"B"},
+    {id:"c22",text:"Catalyst used in the Haber process for producing ammonia:",options:{A:"Platinum",B:"Iron",C:"Vanadium pentoxide",D:"Nickel"},answer:"B"},
+    {id:"c23",text:"The Avogadro constant is approximately:",options:{A:"6.02 × 10²³",B:"6.02 × 10²²",C:"3.01 × 10²³",D:"6.02 × 10²⁴"},answer:"A"},
+    {id:"c24",text:"Which gas decolourises bromine water?",options:{A:"CO₂",B:"SO₂",C:"O₂",D:"N₂"},answer:"B"},
+    {id:"c25",text:"The shape of a water molecule (H₂O) is:",options:{A:"Linear",B:"Trigonal planar",C:"Tetrahedral",D:"Bent/V-shaped"},answer:"D"},
+    {id:"c26",text:"In electrolysis of brine, what is produced at the cathode?",options:{A:"Chlorine",B:"Sodium",C:"Hydrogen",D:"Oxygen"},answer:"C"},
+    {id:"c27",text:"Which is an example of a redox reaction?",options:{A:"NaOH + HCl → NaCl + H₂O",B:"CaCO₃ → CaO + CO₂",C:"Zn + CuSO₄ → ZnSO₄ + Cu",D:"AgNO₃ + NaCl → AgCl + NaNO₃"},answer:"C"},
+    {id:"c28",text:"The law of conservation of mass states that:",options:{A:"Mass is always gained in reactions",B:"Total mass of reactants equals total mass of products",C:"Mass can be created but not destroyed",D:"Mass depends on temperature"},answer:"B"},
+    {id:"c29",text:"Product when ethanol is oxidized by acidified K₂Cr₂O₇:",options:{A:"Ethene",B:"Ethanoic acid",C:"Ethanal then ethanoic acid",D:"Propanol"},answer:"C"},
+    {id:"c30",text:"Polymer formed from monomers with elimination of water is:",options:{A:"Addition polymerization",B:"Condensation polymerization",C:"Cross-linking",D:"Substitution"},answer:"B"},
+    {id:"c31",text:"Rust is chemically:",options:{A:"Fe₂O₃",B:"Fe₃O₄",C:"Fe₂O₃·nH₂O",D:"FeO"},answer:"C"},
+    {id:"c32",text:"Le Chatelier's principle states a system at equilibrium will:",options:{A:"Always shift to produce more products",B:"Shift to oppose any imposed change",C:"Reach equilibrium faster",D:"Always shift to produce more reactants"},answer:"B"},
+    {id:"c33",text:"Which of the following has the highest boiling point?",options:{A:"CH₄",B:"C₂H₆",C:"C₄H₁₀",D:"C₃H₈"},answer:"C"},
+    {id:"c34",text:"The functional group in carboxylic acids is:",options:{A:"−OH",B:"−CHO",C:"−COOH",D:"−CO−"},answer:"C"},
+    {id:"c35",text:"Which process involves heating a substance in limited oxygen?",options:{A:"Combustion",B:"Calcination",C:"Destructive distillation",D:"Roasting"},answer:"C"},
+    {id:"c36",text:"Element with electron configuration 2,8,7 is in which group?",options:{A:"Group I",B:"Group VII",C:"Group VI",D:"Group 0"},answer:"B"},
+    {id:"c37",text:"Type of isomerism between CH₃CH₂OH and CH₃OCH₃:",options:{A:"Chain isomerism",B:"Positional isomerism",C:"Functional group isomerism",D:"Optical isomerism"},answer:"C"},
+    {id:"c38",text:"What is formed when calcium carbonate is heated strongly?",options:{A:"CaO + CO₂",B:"Ca + CO₂",C:"Ca(OH)₂",D:"CaCO₂"},answer:"A"},
+    {id:"c39",text:"Which factor does NOT affect reaction rate?",options:{A:"Temperature",B:"Concentration",C:"Colour of reactants",D:"Catalyst"},answer:"C"},
+    {id:"c40",text:"The gas law PV/T = constant is a combination of:",options:{A:"Boyle's and Charles' Laws",B:"Charles' and Gay-Lussac's Laws",C:"Boyle's and Avogadro's Laws",D:"All three gas laws"},answer:"A"},
+  ]},
+};
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildExam(selectedSubjects) {
+  const questions = [];
+  const subjectOrder = ['english', ...selectedSubjects.filter(s => s !== 'english')];
+  for (const subj of subjectOrder) {
+    const db = QUESTION_DB[subj];
+    if (!db) continue;
+    const count = subj === 'english' ? 60 : 40;
+    const shuffled = shuffle(db.questions).slice(0, count);
+    shuffled.forEach((q, i) => {
+      questions.push({ ...q, subject: subj, subjectName: db.name, subjectColor: db.color, subjectCode: db.code, localIndex: i });
+    });
+  }
+  return questions;
+}
+
+function getGrade(pct) {
+  if (pct >= 70) return { grade: 'A', label: 'Excellent', cls: 'grade-A' };
+  if (pct >= 60) return { grade: 'B', label: 'Good', cls: 'grade-B' };
+  if (pct >= 50) return { grade: 'C', label: 'Average', cls: 'grade-C' };
+  if (pct >= 45) return { grade: 'D', label: 'Pass', cls: 'grade-D' };
+  return { grade: 'F', label: 'Fail', cls: 'grade-F' };
+}
+
+function formatTime(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════════════════
+//  MAIN APP
+// ══════════════════════════════════════════════════════
+function App() {
+  const [screen, setScreen] = useState('login'); // login | instructions | exam | results
+  const [studentInfo, setStudentInfo] = useState(null);
+  const [examData, setExamData] = useState(null);
+  const [results, setResults] = useState(null);
+
+  function handleLogin(info) {
+    const questions = buildExam(info.subjects);
+    setStudentInfo(info);
+    setExamData({
+      questions,
+      answers: {},        // { qIndex: 'A'|'B'|'C'|'D' }
+      flagged: new Set(),
+      currentIndex: 0,
+      currentSubject: 'english',
+      timeLeft: 120 * 60,
+      startTime: Date.now(),
+    });
+    setScreen('instructions');
+  }
+
+  function handleBeginExam() { setScreen('exam'); }
+
+  function handleSubmit(data) {
+    setResults(data);
+    setScreen('results');
+  }
+
+  function handleRestart() {
+    setStudentInfo(null);
+    setExamData(null);
+    setResults(null);
+    setScreen('login');
+  }
+
+  if (screen === 'login') return <LoginPage onLogin={handleLogin}/>;
+  if (screen === 'instructions') return <InstructionsPage studentInfo={studentInfo} examData={examData} onBegin={handleBeginExam}/>;
+  if (screen === 'exam') return <ExamPage studentInfo={studentInfo} examData={examData} onSubmit={handleSubmit}/>;
+  if (screen === 'results') return <ResultsPage studentInfo={studentInfo} results={results} onRestart={handleRestart}/>;
+  return null;
+}
+
+// ══════════════════════════════════════════════════════
+//  LOGIN PAGE
+// ══════════════════════════════════════════════════════
+function LoginPage({ onLogin }) {
+  const [name, setName] = useState('');
+  const [regNum, setRegNum] = useState('');
+  const [selectedSubjects, setSelectedSubjects] = useState(['english', 'mathematics', 'physics', 'chemistry']);
+  const allSubjects = ['english', 'mathematics', 'physics', 'chemistry'];
+
+  function toggleSubject(s) {
+    if (s === 'english') return; // English is always required
+    setSelectedSubjects(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!name.trim() || !regNum.trim()) return;
+    if (selectedSubjects.length < 2) { alert('Please select at least one other subject.'); return; }
+    onLogin({ name: name.trim(), regNum: regNum.trim().toUpperCase(), subjects: selectedSubjects });
+  }
+
+  const canStart = name.trim() && regNum.trim() && selectedSubjects.length >= 2;
+
+  return (
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-logo">
+          <div className="login-logo-icon">J</div>
+          <div className="login-title">JAMB CBT Practice</div>
+          <div className="login-sub">UNIFIED TERTIARY MATRICULATION EXAMINATION</div>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="login-field">
+            <label className="login-label">CANDIDATE'S FULL NAME</label>
+            <input className="login-input" value={name} onChange={e=>setName(e.target.value)} placeholder="Enter your full name" required/>
+          </div>
+          <div className="login-field">
+            <label className="login-label">REGISTRATION NUMBER</label>
+            <input className="login-input" value={regNum} onChange={e=>setRegNum(e.target.value)} placeholder="e.g. 23456789AA" style={{fontFamily:'var(--mono)',letterSpacing:'.08em'}} required/>
+          </div>
+          <div className="login-field">
+            <label className="login-label">SELECT SUBJECTS (English is compulsory + 3 others)</label>
+            <div className="login-subjects">
+              {allSubjects.map(s => (
+                <div key={s}
+                  className={`subject-toggle ${selectedSubjects.includes(s)?'selected':''} ${s==='english'?'selected':''}`}
+                  onClick={()=>toggleSubject(s)}
+                  style={{cursor: s==='english'?'not-allowed':'pointer'}}>
+                  {QUESTION_DB[s].name}
+                  {s==='english' && <span style={{fontSize:'9px',display:'block',opacity:.6}}>Compulsory</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <button className="login-btn" type="submit" disabled={!canStart}>
+            Proceed to Instructions →
+          </button>
+        </form>
+        <div className="login-disclaimer">
+          ⚠️ This is a practice application. Questions are for preparation purposes only. Answers are randomized per session.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  INSTRUCTIONS PAGE
+// ══════════════════════════════════════════════════════
+function InstructionsPage({ studentInfo, examData, onBegin }) {
+  const subjectCounts = {};
+  examData.questions.forEach(q => {
+    subjectCounts[q.subject] = (subjectCounts[q.subject]||0)+1;
+  });
+
+  return (
+    <div className="instructions-page">
+      <div className="instructions-card">
+        <div className="inst-header">
+          <div className="inst-icon">📋</div>
+          <div>
+            <div className="inst-title">Examination Instructions</div>
+            <div className="inst-sub">READ CAREFULLY BEFORE PROCEEDING</div>
+          </div>
+        </div>
+
+        <div className="inst-section">
+          <div className="inst-section-title">CANDIDATE DETAILS</div>
+          <div style={{display:'flex',gap:'16px',flexWrap:'wrap'}}>
+            <div><span style={{fontSize:'10px',color:'var(--text3)',fontFamily:'var(--mono)'}}>NAME: </span><strong style={{fontSize:'13px'}}>{studentInfo.name}</strong></div>
+            <div><span style={{fontSize:'10px',color:'var(--text3)',fontFamily:'var(--mono)'}}>REG NO: </span><strong style={{fontFamily:'var(--mono)',fontSize:'13px'}}>{studentInfo.regNum}</strong></div>
+            <div><span style={{fontSize:'10px',color:'var(--text3)',fontFamily:'var(--mono)'}}>DURATION: </span><strong style={{fontSize:'13px'}}>120 Minutes</strong></div>
+            <div><span style={{fontSize:'10px',color:'var(--text3)',fontFamily:'var(--mono)'}}>TOTAL Qs: </span><strong style={{fontSize:'13px'}}>{examData.questions.length}</strong></div>
+          </div>
+        </div>
+
+        <div className="inst-section">
+          <div className="inst-section-title">SUBJECT BREAKDOWN</div>
+          <div className="subject-summary">
+            {Object.entries(subjectCounts).map(([subj, count]) => (
+              <div key={subj} className="ss-item" style={{borderLeft:`3px solid ${QUESTION_DB[subj].color}`}}>
+                <div className="ss-subject">{QUESTION_DB[subj].name}</div>
+                <div className="ss-detail">{count} Questions · {QUESTION_DB[subj].code}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="inst-section">
+          <div className="inst-section-title">KEYBOARD SHORTCUTS (8-KEY SYSTEM)</div>
+          <table className="inst-table">
+            <tbody>
+              {[['A','Select Option A'],['B','Select Option B'],['C','Select Option C'],['D','Select Option D'],['N','Next Question'],['P','Previous Question'],['R','Reverse / Deselect Answer'],['S','Submit Exam (confirmation required)']].map(([k,l])=>(
+                <tr key={k}><td><span className="key-display">{k}</span></td><td>{l}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="inst-section">
+          <div className="inst-section-title">QUESTION MAP LEGEND</div>
+          <div style={{display:'flex',gap:'16px',flexWrap:'wrap'}}>
+            <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px'}}><div style={{width:'20px',height:'20px',borderRadius:'3px',background:'#e8eaef',border:'1px solid var(--border)'}}></div>Unanswered</div>
+            <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px'}}><div style={{width:'20px',height:'20px',borderRadius:'3px',background:'var(--answered-bg)',border:'1px solid var(--answered)'}}></div>Answered</div>
+            <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px'}}><div style={{width:'20px',height:'20px',borderRadius:'3px',background:'var(--flagged-bg)',border:'1px solid var(--flagged)'}}></div>Flagged for Review</div>
+          </div>
+        </div>
+
+        <button className="begin-btn" onClick={onBegin}>
+          Begin Examination →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  EXAM PAGE
+// ══════════════════════════════════════════════════════
+function ExamPage({ studentInfo, examData, onSubmit }) {
+  const [answers, setAnswers] = useState({});
+  const [flagged, setFlagged] = useState(new Set());
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentSubject, setCurrentSubject] = useState(examData.questions[0]?.subject || 'english');
+  const [timeLeft, setTimeLeft] = useState(120 * 60);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [toast, setToast] = useState(null);
+  const timerRef = useRef(null);
+  const { questions } = examData;
+
+  // Auto-submit on timer expiry
+  useEffect(() => {
+    timerRef.current = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timerRef.current);
+          doSubmit(answers, flagged);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, []);
+
+  const showToast = useCallback((msg, type='key-hint') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 1500);
+  }, []);
+
+  // 8-KEY SYSTEM
+  useEffect(() => {
+    const handler = (e) => {
+      if (showSubmitModal) {
+        if (e.key === 'y' || e.key === 'Y') doSubmit(answers, flagged);
+        if (e.key === 'ArrowLeft' || e.key === 'Escape') setShowSubmitModal(false);
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const k = e.key.toUpperCase();
+      if (['A','B','C','D'].includes(k)) {
+        e.preventDefault();
+        setAnswers(prev => { const n={...prev}; n[currentIndex]=k; return n; });
+        showToast(`Option ${k} selected`);
+      } else if (k === 'N') {
+        e.preventDefault();
+        if (currentIndex < questions.length - 1) {
+          const ni = currentIndex + 1;
+          setCurrentIndex(ni);
+          setCurrentSubject(questions[ni].subject);
+        }
+      } else if (k === 'P') {
+        e.preventDefault();
+        if (currentIndex > 0) {
+          const ni = currentIndex - 1;
+          setCurrentIndex(ni);
+          setCurrentSubject(questions[ni].subject);
+        }
+      } else if (k === 'R') {
+        e.preventDefault();
+        setAnswers(prev => { const n={...prev}; delete n[currentIndex]; return n; });
+        showToast('Answer cleared');
+      } else if (k === 'S') {
+        e.preventDefault();
+        setShowSubmitModal(true);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [currentIndex, showSubmitModal, answers, flagged, questions]);
+
+  function doSubmit(finalAnswers, finalFlagged) {
+    clearInterval(timerRef.current);
+    const timeTaken = 120*60 - timeLeft;
+    const subjectResults = {};
+    questions.forEach((q, i) => {
+      if (!subjectResults[q.subject]) {
+        subjectResults[q.subject] = { name: q.subjectName, color: q.subjectColor, code: q.subjectCode, total:0, correct:0, wrong:0, skipped:0 };
+      }
+      const r = subjectResults[q.subject];
+      r.total++;
+      const ans = finalAnswers[i];
+      if (!ans) r.skipped++;
+      else if (ans === q.answer) r.correct++;
+      else r.wrong++;
+    });
+    const totalCorrect = Object.values(subjectResults).reduce((s,r)=>s+r.correct,0);
+    onSubmit({ subjectResults, totalCorrect, totalQuestions: questions.length, timeTaken, answers: finalAnswers, questions });
+  }
+
+  const q = questions[currentIndex];
+  const answer = answers[currentIndex];
+  const isFlagged = flagged.has(currentIndex);
+
+  // Subject groups for sidebar
+  const subjectGroups = useMemo(() => {
+    const groups = {};
+    questions.forEach((q, i) => {
+      if (!groups[q.subject]) groups[q.subject] = [];
+      groups[q.subject].push({ q, i });
+    });
+    return groups;
+  }, [questions]);
+
+  const subjectList = Object.keys(subjectGroups);
+  const currentSubjectQuestions = subjectGroups[currentSubject] || [];
+
+  const answeredCount = Object.keys(answers).length;
+  const flaggedCount = flagged.size;
+  const unansweredCount = questions.length - answeredCount;
+
+  const timerClass = timeLeft <= 300 ? 'danger' : timeLeft <= 900 ? 'warning' : '';
+
+  function goToQuestion(i) {
+    setCurrentIndex(i);
+    setCurrentSubject(questions[i].subject);
+  }
+
+  function toggleFlag() {
+    setFlagged(prev => {
+      const n = new Set(prev);
+      if (n.has(currentIndex)) n.delete(currentIndex);
+      else n.add(currentIndex);
+      return n;
+    });
+  }
+
+  function getQCellClass(i) {
+    let cls = 'q-cell ';
+    if (flagged.has(i)) cls += 'flagged';
+    else if (answers[i]) cls += 'answered';
+    else cls += 'unanswered';
+    if (i === currentIndex) cls += ' current';
+    return cls;
+  }
+
+  return (
+    <div className="exam-shell">
+      {/* HEADER */}
+      <header className="exam-header">
+        <div className="hdr-left">
+          <div className="hdr-logo">
+            <div className="hdr-logo-icon">J</div>
+            <div>
+              <div className="hdr-logo-text">JAMB CBT</div>
+              <div className="hdr-logo-sub">PRACTICE · 2024/2025</div>
+            </div>
+          </div>
+          <div className="hdr-regnum">
+            <span className="hdr-regnum-label">REG NUMBER</span>
+            <span className="hdr-regnum-value">{studentInfo.regNum}</span>
+          </div>
+          <div className="hdr-subject-badge" style={{background:`${q.subjectColor}22`,border:`1px solid ${q.subjectColor}55`,color:q.subjectColor}}>
+            {q.subjectCode} — {q.subjectName}
+          </div>
+        </div>
+        <div className="hdr-center">
+          <div className="timer-display">
+            <div className="timer-label">TIME REMAINING</div>
+            <div className={`timer-value ${timerClass}`}>{formatTime(timeLeft)}</div>
+          </div>
+        </div>
+        <div className="hdr-right">
+          <div>
+            <div className="hdr-student-name">{studentInfo.name}</div>
+            <div className="hdr-student-sub">CANDIDATE</div>
+          </div>
+          <div className="hdr-photo">{studentInfo.name.charAt(0).toUpperCase()}</div>
+        </div>
+      </header>
+
+      {/* BODY */}
+      <div className="exam-body">
+        {/* SIDEBAR */}
+        <aside className="sidebar">
+          {/* Subject Tabs */}
+          <div className="subject-tabs">
+            {subjectList.map(subj => (
+              <div key={subj} className={`subject-tab ${currentSubject===subj?'active':''}`}
+                style={currentSubject===subj?{borderBottomColor:QUESTION_DB[subj].color,color:QUESTION_DB[subj].color}:{}}
+                onClick={()=>{ setCurrentSubject(subj); goToQuestion(subjectGroups[subj][0].i); }}>
+                {QUESTION_DB[subj].code}
+              </div>
+            ))}
+          </div>
+
+          {/* Question Map */}
+          <div className="q-map-header">
+            <div className="q-map-title">QUESTION MAP — {currentSubjectQuestions.length} Qs</div>
+          </div>
+          <div className="q-map-legend">
+            <div className="legend-item"><div className="legend-dot" style={{background:'#e8eaef',border:'1px solid var(--border)'}}></div>Blank</div>
+            <div className="legend-item"><div className="legend-dot" style={{background:'var(--answered-bg)',border:'1px solid var(--answered)'}}></div>Done</div>
+            <div className="legend-item"><div className="legend-dot" style={{background:'var(--flagged-bg)',border:'1px solid var(--flagged)'}}></div>Flag</div>
+          </div>
+          <div className="q-grid-scroll">
+            <div className="q-grid">
+              {currentSubjectQuestions.map(({q, i}) => (
+                <div key={i} className={getQCellClass(i)} onClick={()=>goToQuestion(i)} title={`Q${i+1}`}>
+                  {i+1}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats + Flag */}
+          <div className="sidebar-stats">
+            <div className="stats-row">
+              <div className="stat-chip answered"><span className="stat-num">{answeredCount}</span>DONE</div>
+              <div className="stat-chip flagged"><span className="stat-num">{flaggedCount}</span>FLAG</div>
+              <div className="stat-chip unanswered"><span className="stat-num">{unansweredCount}</span>LEFT</div>
+            </div>
+            <button className={`flag-btn ${isFlagged?'flagged':''}`} onClick={toggleFlag}>
+              {isFlagged ? '🚩 Unflag' : '🏳 Flag for Review'}
+            </button>
+          </div>
+        </aside>
+
+        {/* MAIN QUESTION */}
+        <div className="question-main">
+          {/* Toolbar */}
+          <div className="q-toolbar">
+            <div className="q-progress-info">
+              <div className="q-num-badge">Q {currentIndex+1} / {questions.length}</div>
+              <div className="q-progress-bar">
+                <div className="q-progress-fill" style={{width:`${((currentIndex+1)/questions.length*100).toFixed(1)}%`}}></div>
+              </div>
+              <div className="q-progress-text">{((answeredCount/questions.length)*100).toFixed(0)}% complete</div>
+            </div>
+            <div className="keyboard-hint">
+              {['A','B','C','D'].map(k=><span key={k} style={{display:'flex',alignItems:'center',gap:'2px'}}><span className="key-tag">{k}</span></span>)}
+              <span className="key-label" style={{margin:'0 4px'}}>select</span>
+              <span className="key-tag">N</span><span className="key-label" style={{marginRight:'4px'}}>next</span>
+              <span className="key-tag">P</span><span className="key-label" style={{marginRight:'4px'}}>prev</span>
+              <span className="key-tag">R</span><span className="key-label" style={{marginRight:'4px'}}>clear</span>
+              <span className="key-tag">S</span><span className="key-label">submit</span>
+            </div>
+          </div>
+
+          {/* Question Content */}
+          <div className="q-scroll-area">
+            <div className="question-card">
+              <div className="q-subject-tag" style={{background:`${q.subjectColor}15`,color:q.subjectColor,border:`1px solid ${q.subjectColor}30`}}>
+                {q.subjectCode} · Question {q.localIndex+1} of {Object.keys(subjectGroups[q.subject]||{}).length}
+              </div>
+              <div className="q-text" dangerouslySetInnerHTML={{__html: q.text}}/>
+              <div className="options-list">
+                {Object.entries(q.options).map(([key, val]) => {
+                  let cls = 'option-item';
+                  if (answer === key) cls += ' selected';
+                  return (
+                    <div key={key} className={cls}
+                      onClick={() => setAnswers(prev => ({...prev,[currentIndex]:key}))}>
+                      <div className="option-key">{key}</div>
+                      <div className="option-text">{val}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Bar */}
+          <div className="q-nav-bar">
+            <button className="nav-btn" onClick={()=>{ if(currentIndex>0){const ni=currentIndex-1;setCurrentIndex(ni);setCurrentSubject(questions[ni].subject);}}}
+              disabled={currentIndex===0}>
+              <span className="key-chip" style={{background:'#e8eaef',color:'var(--text2)',border:'1px solid #c8ccd8'}}>P</span>
+              ← Previous
+            </button>
+
+            <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
+              {answer && (
+                <button className="nav-btn" onClick={()=>setAnswers(prev=>{const n={...prev};delete n[currentIndex];return n;})}>
+                  <span className="key-chip" style={{background:'#e8eaef',color:'var(--text2)',border:'1px solid #c8ccd8'}}>R</span>
+                  Clear
+                </button>
+              )}
+              <button className="nav-btn danger" onClick={()=>setShowSubmitModal(true)}>
+                <span className="key-chip">S</span>
+                Submit Exam
+              </button>
+            </div>
+
+            <button className="nav-btn primary"
+              onClick={()=>{ if(currentIndex<questions.length-1){const ni=currentIndex+1;setCurrentIndex(ni);setCurrentSubject(questions[ni].subject);}}}
+              disabled={currentIndex===questions.length-1}>
+              Next →
+              <span className="key-chip">N</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* SUBMIT MODAL */}
+      {showSubmitModal && (
+        <div className="modal-overlay" onClick={()=>setShowSubmitModal(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <div className="modal-icon">📋</div>
+            <div className="modal-title">Submit Examination?</div>
+            <div className="modal-sub">
+              You are about to submit your exam.<br/>This action cannot be undone.
+            </div>
+            <div className="modal-stats">
+              <div className="modal-stat answered">
+                <span className="n">{answeredCount}</span>
+                <span className="l">ANSWERED</span>
+              </div>
+              <div className="modal-stat unanswered">
+                <span className="n">{unansweredCount}</span>
+                <span className="l">UNANSWERED</span>
+              </div>
+              <div className="modal-stat flagged">
+                <span className="n">{flaggedCount}</span>
+                <span className="l">FLAGGED</span>
+              </div>
+            </div>
+            {unansweredCount > 0 && (
+              <div style={{background:'#fff8f0',border:'1px solid #f0d060',borderRadius:'8px',padding:'10px 12px',fontSize:'12px',color:'#7a5000',marginBottom:'16px',lineHeight:'1.5'}}>
+                ⚠️ You have <strong>{unansweredCount} unanswered question{unansweredCount!==1?'s':''}</strong>. Unanswered questions will score zero.
+              </div>
+            )}
+            <div className="modal-actions">
+              <button className="modal-btn cancel" onClick={()=>setShowSubmitModal(false)}>
+                ← Continue Exam
+              </button>
+              <button className="modal-btn confirm" onClick={()=>doSubmit(answers,flagged)}>
+                Submit Now ✓
+              </button>
+            </div>
+            <div className="modal-hint">Press Y to confirm · Arrow/Esc to cancel</div>
+          </div>
+        </div>
+      )}
+
+      {/* TOAST */}
+      {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  RESULTS PAGE
+// ══════════════════════════════════════════════════════
+function ResultsPage({ studentInfo, results, onRestart }) {
+  const [showReview, setShowReview] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const { subjectResults, totalCorrect, totalQuestions, timeTaken, answers, questions } = results;
+  const pct = ((totalCorrect / totalQuestions) * 100).toFixed(1);
+  const overall = getGrade(parseFloat(pct));
+  const timeSpent = formatTime(timeTaken);
+
+  if (showReview) {
+    const q = questions[reviewIndex];
+    const given = answers[reviewIndex];
+    const correct = q.answer;
+    return (
+      <div className="results-page">
+        <div style={{padding:'16px 20px',background:QUESTION_DB[q.subject].color,color:'white',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <button onClick={()=>setShowReview(false)} style={{background:'rgba(255,255,255,0.15)',border:'1px solid rgba(255,255,255,0.3)',color:'white',padding:'6px 14px',borderRadius:'7px',cursor:'pointer',fontSize:'12px',fontWeight:'700'}}>← Back to Results</button>
+          <div style={{fontFamily:'var(--mono)',fontSize:'12px'}}>Q{reviewIndex+1} of {questions.length} · {q.subjectName}</div>
+          <div style={{display:'flex',gap:'8px'}}>
+            <button onClick={()=>setReviewIndex(Math.max(0,reviewIndex-1))} disabled={reviewIndex===0} style={{background:'rgba(255,255,255,0.15)',border:'1px solid rgba(255,255,255,0.3)',color:'white',padding:'6px 12px',borderRadius:'7px',cursor:'pointer',fontSize:'12px',fontWeight:'700'}}>←</button>
+            <button onClick={()=>setReviewIndex(Math.min(questions.length-1,reviewIndex+1))} disabled={reviewIndex===questions.length-1} style={{background:'rgba(255,255,255,0.15)',border:'1px solid rgba(255,255,255,0.3)',color:'white',padding:'6px 12px',borderRadius:'7px',cursor:'pointer',fontSize:'12px',fontWeight:'700'}}>→</button>
+          </div>
+        </div>
+        <div style={{maxWidth:'680px',margin:'24px auto',padding:'0 20px'}}>
+          <div className="question-card">
+            <div className="q-subject-tag" style={{background:`${q.subjectColor}15`,color:q.subjectColor,border:`1px solid ${q.subjectColor}30`}}>
+              {q.subjectCode} · Q{reviewIndex+1}
+            </div>
+            <div className="q-text" dangerouslySetInnerHTML={{__html: q.text}}/>
+            <div className="options-list">
+              {Object.entries(q.options).map(([key, val]) => {
+                let cls = 'option-item';
+                if (key === correct) cls += ' correct';
+                else if (key === given && key !== correct) cls += ' wrong';
+                else if (key === given) cls += ' reveal-correct';
+                return (
+                  <div key={key} className={cls}>
+                    <div className="option-key">{key}</div>
+                    <div className="option-text">{val}
+                      {key===correct && <span style={{marginLeft:'8px',fontSize:'11px',color:'var(--answered)'}}>✓ Correct</span>}
+                      {key===given && key!==correct && <span style={{marginLeft:'8px',fontSize:'11px',color:'var(--jamb-red)'}}>✗ Your answer</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {!given && <div className="explanation-box" style={{background:'#f8f9fb',borderColor:'var(--border)'}}><strong>NOT ANSWERED</strong>You did not attempt this question.</div>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="results-page">
+      {/* Hero */}
+      <div className="results-hero">
+        <div className="results-score-ring" style={{borderColor: overall.grade==='A'?'#2ecc71':overall.grade==='B'?'#3498db':overall.grade==='C'?'#f0b429':overall.grade==='D'?'#e67e22':'#e74c3c'}}>
+          <div className="results-score-val">{totalCorrect}</div>
+          <div className="results-score-denom">/{totalQuestions}</div>
+        </div>
+        <div className="results-title">Examination Complete</div>
+        <div className="results-regnum">{studentInfo.name} · {studentInfo.regNum}</div>
+        <div style={{marginTop:'12px',display:'flex',gap:'10px',justifyContent:'center',flexWrap:'wrap'}}>
+          <span className={`grade-badge ${overall.cls}`}>{overall.grade} — {overall.label}</span>
+          <span style={{background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',padding:'3px 12px',borderRadius:'20px',fontSize:'12px',fontFamily:'var(--mono)'}}>
+            Score: {pct}%
+          </span>
+          <span style={{background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',padding:'3px 12px',borderRadius:'20px',fontSize:'12px',fontFamily:'var(--mono)'}}>
+            Time: {timeSpent}
+          </span>
+        </div>
+      </div>
+
+      <div className="results-body">
+        <div className="results-section-title" style={{marginBottom:'14px'}}>PERFORMANCE BY SUBJECT</div>
+
+        {Object.entries(subjectResults).map(([subj, r]) => {
+          const sPct = ((r.correct/r.total)*100);
+          const sGrade = getGrade(sPct);
+          return (
+            <div key={subj} className="subject-result-card">
+              <div className="src-header">
+                <div>
+                  <div className="src-name" style={{color:r.color}}>{r.name}</div>
+                  <div style={{fontSize:'10px',fontFamily:'var(--mono)',color:'var(--text3)',marginTop:'1px'}}>{r.code} · {r.total} questions</div>
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+                  <div className="src-score">{r.correct}/{r.total}</div>
+                  <span className={`grade-badge ${sGrade.cls}`}>{sGrade.grade}</span>
+                </div>
+              </div>
+              <div className="src-progress">
+                <div className="src-fill" style={{width:`${sPct}%`,background:r.color}}></div>
+              </div>
+              <div className="src-stats">
+                <div className="src-stat correct">
+                  <span className="val">{r.correct}</span>
+                  <span style={{fontSize:'10px',fontFamily:'var(--mono)',color:'var(--text3)'}}>CORRECT</span>
+                </div>
+                <div className="src-stat wrong">
+                  <span className="val">{r.wrong}</span>
+                  <span style={{fontSize:'10px',fontFamily:'var(--mono)',color:'var(--text3)'}}>WRONG</span>
+                </div>
+                <div className="src-stat skip">
+                  <span className="val">{r.skipped}</span>
+                  <span style={{fontSize:'10px',fontFamily:'var(--mono)',color:'var(--text3)'}}>SKIPPED</span>
+                </div>
+                <div className="src-stat" style={{marginLeft:'auto'}}>
+                  <span className="val" style={{color:'var(--text2)'}}>{sPct.toFixed(0)}%</span>
+                  <span style={{fontSize:'10px',fontFamily:'var(--mono)',color:'var(--text3)'}}>SCORE</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Summary */}
+        <div className="subject-result-card" style={{background:'#f8f9fb',border:'1px solid var(--border)'}}>
+          <div className="results-section-title" style={{margin:'0 0 12px'}}>OVERALL SUMMARY</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'12px'}}>
+            {[
+              {label:'TOTAL SCORE',val:`${totalCorrect}/${totalQuestions}`,color:'var(--jamb-blue)'},
+              {label:'PERCENTAGE',val:`${pct}%`,color:'var(--jamb-blue)'},
+              {label:'OVERALL GRADE',val:overall.grade,color:overall.cls.includes('A')?'var(--jamb-green)':overall.cls.includes('F')?'var(--jamb-red)':'var(--jamb-gold)'},
+              {label:'TIME USED',val:timeSpent,color:'var(--text2)'},
+            ].map(({label,val,color})=>(
+              <div key={label} style={{textAlign:'center',padding:'12px',background:'white',borderRadius:'8px',border:'1px solid var(--border)'}}>
+                <div style={{fontSize:'20px',fontWeight:'800',fontFamily:'var(--mono)',color}}>{val}</div>
+                <div style={{fontSize:'9px',color:'var(--text3)',fontFamily:'var(--mono)',letterSpacing:'.12em',marginTop:'3px'}}>{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{display:'flex',gap:'10px',marginTop:'4px'}}>
+          <button className="nav-btn primary" style={{flex:1,justifyContent:'center',height:'46px',fontSize:'14px'}} onClick={()=>setShowReview(true)}>
+            📖 Review All Answers
+          </button>
+          <button className="nav-btn" style={{flex:1,justifyContent:'center',height:'46px',fontSize:'14px'}} onClick={onRestart}>
+            🔁 Start New Session
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+//  MOUNT
+// ══════════════════════════════════════════════════════
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
